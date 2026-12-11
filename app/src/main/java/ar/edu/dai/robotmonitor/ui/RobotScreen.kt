@@ -40,7 +40,9 @@ fun RobotScreen(
 ) {
     Scaffold { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -50,32 +52,43 @@ fun RobotScreen(
             }
             item {
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Column(
+                        Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
                         Text("Operador", style = MaterialTheme.typography.titleSmall)
-                        OutlinedButton(onClick = onFetchOperator,
-                            enabled = !state.operatorLoading) { Text("Consultar operador") }
+                        OutlinedButton(
+                            onClick = onFetchOperator,
+                            enabled = !state.operatorLoading
+                        ) { Text("Consultar operador") }
                         if (state.operatorLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
                         Text(state.operatorMessage, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             item {
-                OutlinedTextField(value = state.search, onValueChange = onSearchChange,
+                OutlinedTextField(
+                    value = state.search, onValueChange = onSearchChange,
                     label = { Text("Buscar por nombre o ID") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth())
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
             item {
-                Button(onClick = onRefresh, enabled = !state.refreshing,
-                    modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
+                Button(
+                    onClick = onRefresh, enabled = !state.refreshing,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Actualizar") }
                 if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
                 FleetStatusText(state)
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = state.filter == RobotFilter.ALL,
+                    FilterChip(
+                        selected = state.filter == RobotFilter.ALL,
                         onClick = { onFilterChange(RobotFilter.ALL) },
                         label = { Text("Todos (${state.totalCount})") })
-                    FilterChip(selected = state.filter == RobotFilter.CRITICAL,
+                    FilterChip(
+                        selected = state.filter == RobotFilter.CRITICAL,
                         onClick = { onFilterChange(RobotFilter.CRITICAL) },
                         label = { Text("Críticos (${state.criticalCount})") })
                 }
@@ -104,12 +117,16 @@ private fun FleetStatusText(state: RobotUiState) {
     val (text, isError) = when (state.fleetStatus) {
         FleetStatus.LOADING -> "Cargando flota..." to false
         FleetStatus.EMPTY -> "Flota vacía (confirmado a las $synced)." +
-            (state.error?.let { "\nNo se pudo actualizar: $it" } ?: "") to (state.error != null)
+                (state.error?.let { "\nNo se pudo actualizar: $it" } ?: "") to (state.error != null)
+
         FleetStatus.ERROR_NO_DATA -> "Error: ${state.error}. No hay datos almacenados." to true
         FleetStatus.ERROR_WITH_DATA -> "No se pudo actualizar: ${state.error}.\n" +
-            "Mostrando datos almacenados de las $synced." to true
+                "Mostrando datos almacenados de las $synced." to true
+
         FleetStatus.CONTENT -> "Última actualización: $synced" to false
     }
-    Text(text, style = MaterialTheme.typography.bodyMedium,
-        color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)
+    Text(
+        text, style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified
+    )
 }

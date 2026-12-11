@@ -80,7 +80,11 @@ class RobotViewModel(
 
     // Reloj de 1 s mientras la UI está suscrita: la antigüedad de la telemetría cambia con el
     // tiempo aunque no cambien los datos, y la habilitación del botón debe reflejarlo.
-    private val ticker = flow { while (true) { emit(clock()); delay(1_000) } }
+    private val ticker = flow {
+        while (true) {
+            emit(clock()); delay(1_000)
+        }
+    }
 
     val state: StateFlow<RobotUiState> = combine(
         repository.observeRobots(), repository.observeLastSync(), sync, local, ticker
@@ -97,21 +101,34 @@ class RobotViewModel(
             RobotItem(
                 robot = robot,
                 ageSeconds = ((now - robot.updatedAt) / 1000L).coerceAtLeast(0),
-                validation = validateOperation(robot, now, inProgress = operation is OperationStatus.InProgress),
+                validation = validateOperation(
+                    robot,
+                    now,
+                    inProgress = operation is OperationStatus.InProgress
+                ),
                 operation = operation
             )
         }
         RobotUiState(
-            robots = robots, fleetStatus = status, refreshing = sync is Sync.Loading,
-            error = error, lastSyncAt = lastSync, search = local.search,
-            operatorLoading = local.operatorLoading, operatorMessage = local.operatorMessage,
-            filter = local.filter, visibleRobots = items,
-            totalCount = robots.size, criticalCount = robots.count { it.isCritical }
+            robots = robots,
+            fleetStatus = status,
+            refreshing = sync is Sync.Loading,
+            error = error,
+            lastSyncAt = lastSync,
+            search = local.search,
+            operatorLoading = local.operatorLoading,
+            operatorMessage = local.operatorMessage,
+            filter = local.filter,
+            visibleRobots = items,
+            totalCount = robots.size,
+            criticalCount = robots.count { it.isCritical }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RobotUiState())
 
     // Carga inicial: una sola vez por vida del ViewModel, no por recomposición ni rotación.
-    init { refresh() }
+    init {
+        refresh()
+    }
 
     fun refresh() {
         if (sync.value is Sync.Loading) return
@@ -120,7 +137,12 @@ class RobotViewModel(
             sync.value = try {
                 when (val result = repository.refresh()) {
                     RefreshResult.Success -> Sync.Idle
-                    is RefreshResult.Failure -> Sync.Failed(describeFailure(result.reason, result.detail))
+                    is RefreshResult.Failure -> Sync.Failed(
+                        describeFailure(
+                            result.reason,
+                            result.detail
+                        )
+                    )
                 }
             } catch (e: CancellationException) {
                 sync.value = Sync.Idle
@@ -161,7 +183,10 @@ class RobotViewModel(
                 } else when (val outcome = repository.requestOperation(id)) {
                     is OperationOutcome.Accepted -> OperationStatus.Accepted(outcome.detail)
                     is OperationOutcome.Rejected -> OperationStatus.Rejected(outcome.detail)
-                    is OperationOutcome.Unknown -> OperationStatus.Unknown(outcome.reason, outcome.detail)
+                    is OperationOutcome.Unknown -> OperationStatus.Unknown(
+                        outcome.reason,
+                        outcome.detail
+                    )
                 }
             }
             local.update { it.copy(operations = it.operations + (id to status)) }
@@ -170,7 +195,12 @@ class RobotViewModel(
 
     fun fetchOperator() {
         if (local.value.operatorLoading) return
-        local.update { it.copy(operatorLoading = true, operatorMessage = "Consultando operador...") }
+        local.update {
+            it.copy(
+                operatorLoading = true,
+                operatorMessage = "Consultando operador..."
+            )
+        }
         viewModelScope.launch {
             val text = try {
                 val info = repository.fetchOperator()
@@ -186,6 +216,7 @@ class RobotViewModel(
 
     class Factory(private val repository: RobotRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = RobotViewModel(repository) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            RobotViewModel(repository) as T
     }
 }

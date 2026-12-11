@@ -33,7 +33,12 @@ class MockHttpInterceptor(
             .code(code)
             .message(message)
             .header("Content-Type", "application/json; charset=utf-8")
-            .body(ResponseBody.create(MediaType.parse("application/json; charset=utf-8"), gson.toJson(payload)))
+            .body(
+                ResponseBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    gson.toJson(payload)
+                )
+            )
             .build()
 
         // Retrofit suspend despacha la llamada HTTP mediante OkHttp; esta demora es del mock.
@@ -46,7 +51,12 @@ class MockHttpInterceptor(
             val sampleTime = now()
             waitMock(fetchDelayMs, chain)
             return when (mode) {
-                FetchMode.HTTP_ERROR -> json(503, "Service Unavailable", mapOf("error" to "Servicio no disponible"))
+                FetchMode.HTTP_ERROR -> json(
+                    503,
+                    "Service Unavailable",
+                    mapOf("error" to "Servicio no disponible")
+                )
+
                 FetchMode.TIMEOUT -> throw SocketTimeoutException("Timeout simulado de consulta")
                 else -> json(200, "OK", settings.telemetry(sampleTime))
             }
@@ -57,8 +67,18 @@ class MockHttpInterceptor(
             Log.i("RobotMock", "POST $path #$count mode=$mode")
             waitMock(operationDelayMs, chain)
             return when (mode) {
-                OperationMode.ACCEPTED -> json(200, "OK", OperationReply(true, "Solicitud aceptada por el gateway"))
-                OperationMode.REJECTED -> json(200, "OK", OperationReply(false, "Solicitud rechazada por el gateway"))
+                OperationMode.ACCEPTED -> json(
+                    200,
+                    "OK",
+                    OperationReply(true, "Solicitud aceptada por el gateway")
+                )
+
+                OperationMode.REJECTED -> json(
+                    200,
+                    "OK",
+                    OperationReply(false, "Solicitud rechazada por el gateway")
+                )
+
                 OperationMode.TIMEOUT -> throw SocketTimeoutException("Respuesta de operación no recibida")
             }
         }
@@ -76,7 +96,9 @@ class MockHttpInterceptor(
         while (remaining > 0) {
             if (chain.call().isCanceled()) throw IOException("Llamada cancelada")
             val slice = minOf(remaining, 50L)
-            try { Thread.sleep(slice) } catch (e: InterruptedException) {
+            try {
+                Thread.sleep(slice)
+            } catch (e: InterruptedException) {
                 Thread.currentThread().interrupt()
                 throw IOException("Mock interrumpido", e)
             }

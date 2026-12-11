@@ -14,6 +14,7 @@ data class MockRobot(
         require(status in setOf("IDLE", "WORKING", "ERROR")) { "Estado inválido: $id" }
         require(ageSeconds in 0..31_536_000L) { "Antigüedad inválida: $id" }
     }
+
     fun toDto(now: Long) = RobotDto(id, name, sector, battery, status, now - ageSeconds * 1000L)
 }
 
@@ -23,7 +24,10 @@ data class MockConfig(
     val operatorSource: OperatorSource,
     val robots: List<MockRobot> = emptyList()
 ) {
-    init { require(robots.map { it.id }.distinct().size == robots.size) { "IDs duplicados" } }
+    init {
+        require(robots.map { it.id }.distinct().size == robots.size) { "IDs duplicados" }
+    }
+
     fun telemetry(now: Long): List<RobotDto> = if (fetchMode == FetchMode.CUSTOM) {
         robots.map { it.toDto(now) }
     } else Fixtures.robots(fetchMode, now)

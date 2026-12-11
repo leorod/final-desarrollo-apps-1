@@ -12,7 +12,8 @@ class MockSettings(context: Context) {
 
     fun read(): MockConfig = try {
         val text = if (overrideFile.exists()) overrideFile.readText(Charsets.UTF_8)
-        else app.assets.open("mock_config.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        else app.assets.open("mock_config.json").bufferedReader(Charsets.UTF_8)
+            .use { it.readText() }
         val json = JSONObject(text.trimStart('\uFEFF'))
         val fetch = FetchMode.valueOf(json.getString("fetchMode"))
         val operation = OperationMode.valueOf(json.getString("operationMode"))
@@ -22,8 +23,12 @@ class MockSettings(context: Context) {
             List(array.length()) { i ->
                 val row = array.getJSONObject(i)
                 MockRobot(
-                    row.getString("id"), row.getString("name"), row.getString("sector"),
-                    row.getInt("battery"), row.getString("status"), row.getLong("ageSeconds")
+                    row.getString("id"),
+                    row.getString("name"),
+                    row.getString("sector"),
+                    row.getInt("battery"),
+                    row.getString("status"),
+                    row.getLong("ageSeconds")
                 )
             }
         } else emptyList()

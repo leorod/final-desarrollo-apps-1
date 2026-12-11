@@ -28,7 +28,8 @@ class RobotRepository(
     private val dao: RobotDao,
     private val now: () -> Long = { System.currentTimeMillis() }
 ) {
-    fun observeRobots(): Flow<List<Robot>> = dao.observarTodos().map { list -> list.map { it.toDomain() } }
+    fun observeRobots(): Flow<List<Robot>> =
+        dao.observarTodos().map { list -> list.map { it.toDomain() } }
 
     /** Instante de la última sincronización exitosa, o null si nunca hubo una. */
     fun observeLastSync(): Flow<Long?> = dao.observarUltimaSync()
@@ -64,7 +65,9 @@ class RobotRepository(
      */
     suspend fun requestOperation(id: String): OperationOutcome = try {
         val reply = client.api.solicitarOperacion(id)
-        if (reply.accepted) OperationOutcome.Accepted(reply.detail) else OperationOutcome.Rejected(reply.detail)
+        if (reply.accepted) OperationOutcome.Accepted(reply.detail) else OperationOutcome.Rejected(
+            reply.detail
+        )
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

@@ -27,11 +27,22 @@ object Fixtures {
         val timestamp = now - if (mode == FetchMode.STALE) 60_000L else 2_000L
         val low = mode == FetchMode.LOW_BATTERY || mode == FetchMode.RECOVERED
         return listOf(
-            RobotDto("R01", "Atlas", "Recepción", if (low) 10 else 65,
-                if (mode == FetchMode.WORKING) "WORKING" else "IDLE", timestamp),
-            RobotDto("R02", "Nexo", "Pasillo", if (mode == FetchMode.THRESHOLD) 20 else 15, "IDLE", timestamp),
-            RobotDto("R03", "Orion", "Depósito", 80,
-                if (mode == FetchMode.RECOVERED) "IDLE" else "ERROR", timestamp)
+            RobotDto(
+                "R01", "Atlas", "Recepción", if (low) 10 else 65,
+                if (mode == FetchMode.WORKING) "WORKING" else "IDLE", timestamp
+            ),
+            RobotDto(
+                "R02",
+                "Nexo",
+                "Pasillo",
+                if (mode == FetchMode.THRESHOLD) 20 else 15,
+                "IDLE",
+                timestamp
+            ),
+            RobotDto(
+                "R03", "Orion", "Depósito", 80,
+                if (mode == FetchMode.RECOVERED) "IDLE" else "ERROR", timestamp
+            )
         )
     }
 }
