@@ -7,7 +7,7 @@ import ar.edu.dai.robotmonitor.local.RobotDao
 import ar.edu.dai.robotmonitor.local.RobotEntity
 import ar.edu.dai.robotmonitor.mock.OperatorSource
 import ar.edu.dai.robotmonitor.remote.ApiClient
-import ar.edu.dai.robotmonitor.remote.OperationReply
+import ar.edu.dai.robotmonitor.domain.OperationOutcome
 import ar.edu.dai.robotmonitor.remote.OperatorDto
 import ar.edu.dai.robotmonitor.remote.RobotDto
 import kotlinx.coroutines.CancellationException
@@ -55,7 +55,22 @@ class RobotRepository(
         }
     }
 
-    suspend fun requestOperation(id: String): OperationReply = client.api.solicitarOperacion(id)
+    /** Última versión almacenada del robot, para validar al procesar la acción. */
+    suspend fun getRobot(id: String): Robot? = dao.obtenerPorId(id)?.toDomain()
+
+    /**
+     * Un único POST, sin reintentos. Cualquier falla de comunicación es un resultado
+     * desconocido: no se sabe si el gateway llegó a procesar la solicitud.
+     */
+    suspend fun requestOperation(id: String): OperationOutcome = try {
+        val reply = client.api.solicitarOperacion(id)
+        if (reply.accepted) OperationOutcome.Accepted(reply.detail) else OperationOutcome.Rejected(reply.detail)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        val failure = e.toFailure()
+        OperationOutcome.Unknown(failure.reason, failure.detail)
+    }
 
     suspend fun fetchOperator(): OperatorInfo {
         val public = client.operatorSource() == OperatorSource.PUBLIC

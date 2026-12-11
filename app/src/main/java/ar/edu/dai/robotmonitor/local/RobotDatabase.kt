@@ -41,6 +41,9 @@ abstract class RobotDao {
     @Query("SELECT * FROM robots ORDER BY id")
     abstract fun observarTodos(): Flow<List<RobotEntity>>
 
+    @Query("SELECT * FROM robots WHERE id = :id")
+    abstract suspend fun obtenerPorId(id: String): RobotEntity?
+
     @Query("SELECT lastSuccessAt FROM sync_meta WHERE id = 1")
     abstract fun observarUltimaSync(): Flow<Long?>
 

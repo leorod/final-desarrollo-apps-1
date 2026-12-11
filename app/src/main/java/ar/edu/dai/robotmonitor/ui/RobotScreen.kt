@@ -69,7 +69,6 @@ fun RobotScreen(
                     modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
                 if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
                 FleetStatusText(state)
-                Text("Resultado: ${state.result}", style = MaterialTheme.typography.bodyMedium)
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,8 +89,8 @@ fun RobotScreen(
                     Text(text, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            items(visible, key = { it.id }) { robot ->
-                RobotCard(robot, onOperation = { onRequestOperation(robot.id) })
+            items(visible, key = { it.robot.id }) { item ->
+                RobotCard(item, onOperation = { onRequestOperation(item.robot.id) })
             }
         }
     }

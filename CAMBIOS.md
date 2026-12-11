@@ -18,3 +18,10 @@
 - `domain/Robot.kt`: `isCritical` (ERROR o batería < 20), `RobotFilter` y `filterRobots` (filtro + búsqueda, función pura).
 - `ui/RobotViewModel.kt`: el filtro vive en el ViewModel (sobrevive a la rotación); `visibleRobots` se recalcula en el `combine` al cambiar filtro, búsqueda o flota en Room.
 - UI: `FilterChip` "Todos (n)" / "Críticos (n)", marca "CRÍTICO" en la tarjeta, mensaje cuando el filtro no devuelve robots.
+
+## Consigna 4 — Validación de solicitudes y feedback
+- `domain/Operation.kt`: `validateOperation` (IDLE, batería >= 20%, telemetría <= 30 s desde `updatedAt`, sin solicitud en curso) devuelve `Allowed` o `Denied(motivos)`; `OperationOutcome` (Accepted / Rejected / Unknown) y `OperationStatus` por robot.
+- `data/RobotRepository.kt`: un único POST sin reintentos; cualquier falla de comunicación = `Unknown` (resultado desconocido, no rechazo).
+- `ui/RobotViewModel.kt`: `requestOperation` reserva atómicamente el robot (anti-duplicados), relee el robot desde Room y revalida antes de enviar, aunque el botón no lo haya impedido. Estado por robot en el ViewModel (sobrevive a rotación/segundo plano). Tick de 1 s para que el botón se deshabilite al vencer los 30 s.
+- UI: botón habilitado solo si `Allowed`, motivo visible, y textos distintos para en curso / aceptada (sin confirmar ejecución física) / rechazada / desconocida / bloqueada.
+- Nada reenvía solicitudes automáticamente (rotación, reinicio, recuperación de red).
