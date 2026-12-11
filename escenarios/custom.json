@@ -15,7 +15,7 @@
       "id": "R02",
       "name": "Nexo",
       "sector": "Pasillo",
-      "battery": 15,
+      "battery": 75,
       "status": "IDLE",
       "ageSeconds": 2
     },
@@ -24,7 +24,7 @@
       "name": "Orion",
       "sector": "Deposito",
       "battery": 80,
-      "status": "ERROR",
+      "status": "IDLE",
       "ageSeconds": 2
     }
   ]

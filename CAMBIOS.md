@@ -13,3 +13,8 @@
 - `domain/Robot.kt`: modelo de dominio; la UI ya no depende de DTOs.
 - `ui/RobotViewModel.kt`: `FleetStatus` = LOADING / EMPTY / ERROR_NO_DATA / ERROR_WITH_DATA / CONTENT, combinando robots + última sync + estado de consulta.
 - Persiste ante muerte de proceso aunque la siguiente consulta falle.
+
+## Consigna 3 — Filtro reactivo
+- `domain/Robot.kt`: `isCritical` (ERROR o batería < 20), `RobotFilter` y `filterRobots` (filtro + búsqueda, función pura).
+- `ui/RobotViewModel.kt`: el filtro vive en el ViewModel (sobrevive a la rotación); `visibleRobots` se recalcula en el `combine` al cambiar filtro, búsqueda o flota en Room.
+- UI: `FilterChip` "Todos (n)" / "Críticos (n)", marca "CRÍTICO" en la tarjeta, mensaje cuando el filtro no devuelve robots.

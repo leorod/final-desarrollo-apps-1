@@ -7,6 +7,9 @@ import ar.edu.dai.robotmonitor.data.RobotRepository
 import ar.edu.dai.robotmonitor.domain.FailureReason
 import ar.edu.dai.robotmonitor.domain.RefreshResult
 import ar.edu.dai.robotmonitor.domain.Robot
+import ar.edu.dai.robotmonitor.domain.RobotFilter
+import ar.edu.dai.robotmonitor.domain.filterRobots
+import ar.edu.dai.robotmonitor.domain.isCritical
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,13 +36,12 @@ data class RobotUiState(
     val result: String = "Sin solicitudes",
     val search: String = "",
     val operatorLoading: Boolean = false,
-    val operatorMessage: String = "Sin consulta"
-) {
-    val visibleRobots: List<Robot>
-        get() = robots.filter {
-            it.name.contains(search, ignoreCase = true) || it.id.contains(search, ignoreCase = true)
-        }
-}
+    val operatorMessage: String = "Sin consulta",
+    val filter: RobotFilter = RobotFilter.ALL,
+    val visibleRobots: List<Robot> = emptyList(),
+    val totalCount: Int = 0,
+    val criticalCount: Int = 0
+)
 
 class RobotViewModel(private val repository: RobotRepository) : ViewModel() {
 
@@ -52,6 +54,7 @@ class RobotViewModel(private val repository: RobotRepository) : ViewModel() {
     private data class Local(
         val result: String = "Sin solicitudes",
         val search: String = "",
+        val filter: RobotFilter = RobotFilter.ALL,
         val operatorLoading: Boolean = false,
         val operatorMessage: String = "Sin consulta"
     )
@@ -72,7 +75,10 @@ class RobotViewModel(private val repository: RobotRepository) : ViewModel() {
         RobotUiState(
             robots = robots, fleetStatus = status, refreshing = sync is Sync.Loading,
             error = error, lastSyncAt = lastSync, result = local.result, search = local.search,
-            operatorLoading = local.operatorLoading, operatorMessage = local.operatorMessage
+            operatorLoading = local.operatorLoading, operatorMessage = local.operatorMessage,
+            filter = local.filter,
+            visibleRobots = filterRobots(robots, local.filter, local.search),
+            totalCount = robots.size, criticalCount = robots.count { it.isCritical }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RobotUiState())
 
@@ -96,6 +102,8 @@ class RobotViewModel(private val repository: RobotRepository) : ViewModel() {
     }
 
     fun onSearchChange(value: String) = local.update { it.copy(search = value) }
+
+    fun onFilterChange(filter: RobotFilter) = local.update { it.copy(filter = filter) }
 
     fun requestOperation(id: String) {
         viewModelScope.launch {

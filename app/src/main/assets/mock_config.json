@@ -1,5 +1,5 @@
 {
-  "fetchMode": "HTTP_ERROR",
+  "fetchMode": "NORMAL",
   "operationMode": "ACCEPTED",
   "operatorSource": "PUBLIC"
 }

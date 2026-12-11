@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onRefresh = viewModel::refresh,
                     onSearchChange = viewModel::onSearchChange,
+                    onFilterChange = viewModel::onFilterChange,
                     onRequestOperation = viewModel::requestOperation,
                     onFetchOperator = viewModel::fetchOperator
                 )

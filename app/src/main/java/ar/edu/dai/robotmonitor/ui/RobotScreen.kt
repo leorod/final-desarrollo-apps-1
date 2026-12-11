@@ -3,6 +3,10 @@ package ar.edu.dai.robotmonitor.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import ar.edu.dai.robotmonitor.domain.RobotFilter
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +34,7 @@ fun RobotScreen(
     state: RobotUiState,
     onRefresh: () -> Unit,
     onSearchChange: (String) -> Unit,
+    onFilterChange: (RobotFilter) -> Unit,
     onRequestOperation: (String) -> Unit,
     onFetchOperator: () -> Unit
 ) {
@@ -66,8 +71,25 @@ fun RobotScreen(
                 FleetStatusText(state)
                 Text("Resultado: ${state.result}", style = MaterialTheme.typography.bodyMedium)
             }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = state.filter == RobotFilter.ALL,
+                        onClick = { onFilterChange(RobotFilter.ALL) },
+                        label = { Text("Todos (${state.totalCount})") })
+                    FilterChip(selected = state.filter == RobotFilter.CRITICAL,
+                        onClick = { onFilterChange(RobotFilter.CRITICAL) },
+                        label = { Text("Críticos (${state.criticalCount})") })
+                }
+            }
             val visible = state.visibleRobots
             item { Text("Robots: ${visible.size}", style = MaterialTheme.typography.titleMedium) }
+            if (visible.isEmpty() && state.totalCount > 0) {
+                item {
+                    val text = if (state.filter == RobotFilter.CRITICAL && state.search.isEmpty())
+                        "Ningún robot crítico." else "Ningún robot coincide con el filtro."
+                    Text(text, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             items(visible, key = { it.id }) { robot ->
                 RobotCard(robot, onOperation = { onRequestOperation(robot.id) })
             }
