@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.edu.dai.robotmonitor.data.RobotRepository
+import ar.edu.dai.robotmonitor.local.RobotDatabase
 import ar.edu.dai.robotmonitor.mock.MockSettings
 import ar.edu.dai.robotmonitor.remote.ApiClient
 import ar.edu.dai.robotmonitor.ui.RobotScreen
@@ -17,7 +18,10 @@ import ar.edu.dai.robotmonitor.ui.RobotViewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: RobotViewModel by viewModels {
-        RobotViewModel.Factory(RobotRepository(ApiClient(MockSettings(applicationContext))))
+        RobotViewModel.Factory(RobotRepository(
+            ApiClient(MockSettings(applicationContext)),
+            RobotDatabase.get(applicationContext).robotDao()
+        ))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

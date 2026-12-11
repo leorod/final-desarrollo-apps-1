@@ -6,3 +6,10 @@
 - `ui/RobotScreen.kt` y `ui/components/RobotCard.kt`: Composables sin acceso a datos, solo reciben estado y emiten acciones.
 - `MainActivity.kt`: solo compone dependencias y recolecta el estado con `collectAsStateWithLifecycle`.
 - Mock y `mock_config.json` sin cambios. Room, filtro y validaciones quedan para las consignas 2–4.
+
+## Consigna 2 — Room + manejo de fallos
+- `local/RobotDatabase.kt`: DB v2 (migración 1→2) con `sync_meta` (última sync exitosa). `reemplazarFlota` es `@Transaction`: borra, inserta y marca la sync juntos; si falla, rollback.
+- `data/RobotRepository.kt`: Room es la fuente observable; `refresh()` solo escribe si el HTTP fue exitoso (lista vacía válida = flota vacía). Un error no toca la base. Errores clasificados (HTTP, timeout, red, datos inválidos).
+- `domain/Robot.kt`: modelo de dominio; la UI ya no depende de DTOs.
+- `ui/RobotViewModel.kt`: `FleetStatus` = LOADING / EMPTY / ERROR_NO_DATA / ERROR_WITH_DATA / CONTENT, combinando robots + última sync + estado de consulta.
+- Persiste ante muerte de proceso aunque la siguiente consulta falle.

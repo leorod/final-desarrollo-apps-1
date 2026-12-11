@@ -12,10 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ar.edu.dai.robotmonitor.remote.RobotDto
+import ar.edu.dai.robotmonitor.domain.Robot
 
 @Composable
-fun RobotCard(robot: RobotDto, onOperation: () -> Unit) {
+fun RobotCard(robot: Robot, onOperation: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text("${robot.id} · ${robot.name}", style = MaterialTheme.typography.titleMedium)

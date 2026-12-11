@@ -18,10 +18,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.ui.unit.dp
 import ar.edu.dai.robotmonitor.ui.components.RobotCard
 
-/** UI sin acceso a datos: recibe estado y comunica acciones. */
 @Composable
 fun RobotScreen(
     state: RobotUiState,
@@ -57,10 +60,10 @@ fun RobotScreen(
                     modifier = Modifier.fillMaxWidth())
             }
             item {
-                Button(onClick = onRefresh, enabled = !state.loading,
+                Button(onClick = onRefresh, enabled = !state.refreshing,
                     modifier = Modifier.fillMaxWidth()) { Text("Actualizar") }
-                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(state.message, style = MaterialTheme.typography.bodyMedium)
+                if (state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                FleetStatusText(state)
                 Text("Resultado: ${state.result}", style = MaterialTheme.typography.bodyMedium)
             }
             val visible = state.visibleRobots
@@ -70,4 +73,22 @@ fun RobotScreen(
             }
         }
     }
+}
+
+@Composable
+private fun FleetStatusText(state: RobotUiState) {
+    val synced = state.lastSyncAt?.let {
+        SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(it))
+    }
+    val (text, isError) = when (state.fleetStatus) {
+        FleetStatus.LOADING -> "Cargando flota..." to false
+        FleetStatus.EMPTY -> "Flota vacía (confirmado a las $synced)." +
+            (state.error?.let { "\nNo se pudo actualizar: $it" } ?: "") to (state.error != null)
+        FleetStatus.ERROR_NO_DATA -> "Error: ${state.error}. No hay datos almacenados." to true
+        FleetStatus.ERROR_WITH_DATA -> "No se pudo actualizar: ${state.error}.\n" +
+            "Mostrando datos almacenados de las $synced." to true
+        FleetStatus.CONTENT -> "Última actualización: $synced" to false
+    }
+    Text(text, style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else Color.Unspecified)
 }
